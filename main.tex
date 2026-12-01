@@ -1,0 +1,745 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,graphicx,caption,placeins,microtype,xurl}
+\usepackage[hidelinks]{hyperref}
+
+\captionsetup{font=small,labelfont=bf,skip=7pt}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.8}
+\setlength{\emergencystretch}{1.5em}
+
+\hypersetup{
+  pdftitle={Connectivity of reinforced simple bipartite graphs},
+  pdfauthor={Yitzchak Shmalo},
+  pdfsubject={Connectivity threshold and critical Poisson law for reinforced simple bipartite graphs}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+
+\newcommand{\Pp}{\mathbb{P}}
+\newcommand{\Ee}{\mathbb{E}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\fall}[2]{(#1)_{#2}}
+\newcommand{\rise}[2]{#1^{\overline{#2}}}
+
+\title{Connectivity of reinforced simple bipartite graphs}
+\author{Yitzchak Shmalo}
+\address{Einstein Institute of Mathematics, The Hebrew University of Jerusalem, Jerusalem, Israel}
+\email{yspennstate@gmail.com}
+\subjclass[2020]{05C80, 60C05, 05C40}
+\keywords{reinforced random graphs, preferential attachment without vertex growth, bipartite graphs, connectivity threshold, Poisson limit}
+
+\begin{document}
+
+\begin{abstract}
+Fix degree offsets $\alpha, \beta > 1$ and consider a simple bipartite graph process on two disjoint vertex parts of comparable diverging sizes $L, R \to \infty$ with $R/L \to \gamma \in (0,\infty)$.
+Starting from the empty graph, at each step $s < LR$ a single missing cross-edge $uv$ is added with probability proportional to $(d_u(s)+\alpha)(d_v(s)+\beta)$.
+We prove Conjecture~1.4 of Maitra by showing that the connectivity threshold of this simple process is $\tau_N = (L+R)^{1+1/a}$, where $a = \min(\alpha,\beta)$ and $N = L+R$.
+Moreover, at every critical time $t$ asymptotic to $x \tau_N$ with $x \in (0,\infty)$, the number of isolated vertices converges in distribution to a Poisson random variable of explicit mean $\mu(x)$, all nonisolated vertices lie in a single component with probability tending to one, and the connectivity probability converges to $\exp(-\mu(x))$.
+The proof treats the simple process directly via a stopped rising-factorial weight barrier below quadratic time and a marker-absorption analysis for components outside an edge-dominant component.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+In the classical uniform random graph process of Erd\H{o}s and R\'enyi~\cite{ErdosRenyi1959}, connectivity occurs sharply around $\frac{1}{2} N \log N$ edges, governed by the disappearance of isolated vertices.
+When edge selection is reinforced by vertex degrees on a fixed vertex set, isolated vertices are selected far less often once other vertices accumulate edges, pushing the connectivity threshold to a polynomial scale.
+Pittel~\cite{Pittel2010} introduced the degree-reinforced graph process without vertex growth, proved the connectivity threshold for the multigraph version in which parallel edges are permitted, and conjectured that the simple-graph process obeys the same threshold.
+Janson and Warnke~\cite{JansonWarnke2021} later established the emergence of the giant component in preferential attachment without vertex growth, noting in their Section~5.3 that contiguity transfer from the multigraph breaks down past linear time $m = O(N)$ and leaves the simple-graph connectivity threshold open.
+
+Recently, Maitra~\cite{Maitra2025} studied the bipartite analogue on two disjoint vertex sets $\mathcal{L}$ and $\mathcal{R}$ of sizes $L = L_n$ and $R = R_n$, with $N = L + R$ and comparable parts
+\begin{equation}\label{eq:balance}
+L, R \to \infty, \qquad \frac{R}{L} \to \gamma \in (0, \infty).
+\end{equation}
+Fix real offsets $\alpha, \beta > 0$.
+Starting from the empty simple bipartite graph $G_0$ on $\mathcal{L} \sqcup \mathcal{R}$, at each integer step $0 \le s < LR$ we select one missing cross-edge $uv \notin E(G_s)$ ($u \in \mathcal{L}$, $v \in \mathcal{R}$) with conditional probability
+\begin{equation}\label{eq:process}
+\Pp(G_{s+1} = G_s + uv \mid G_s) = \frac{(d_u(s) + \alpha)(d_v(s) + \beta)}{Z_s},
+\qquad
+Z_s = \sum_{\substack{x \in \mathcal{L},\, y \in \mathcal{R} \\ xy \notin E(G_s)}} (d_x(s) + \alpha)(d_y(s) + \beta),
+\end{equation}
+where $d_v(s)$ is the degree of vertex $v$ in $G_s$.
+Maitra~\cite{Maitra2025} proved in Theorem~1.2 that the corresponding multigraph process has connectivity threshold $N^{1 + 1/\min(\alpha,\beta)}$ (for $\alpha, \beta > 1$) with an explicit limiting connectivity probability, established a weaker disconnection lower bound for the simple process in Theorem~1.5, and posed Conjecture~1.4 asserting that the simple process~\eqref{eq:process} shares the threshold $N^{1 + 1/\min(\alpha,\beta)}$.
+The distinction between the two models is genuine: in the multigraph, repeated edges reinforce endpoint degrees, whereas~\eqref{eq:process} forbids parallel edges and never reinforces endpoints from rejected proposals, so erasing parallel edges from the multigraph does not reproduce~\eqref{eq:process}.
+
+In this paper, we resolve Maitra's Conjecture~1.4 completely for all fixed $\alpha, \beta > 1$ and comparable diverging parts, and determine the exact critical connectivity probability and Poisson limit for isolated vertices.
+
+\begin{theorem}\label{thm:main}
+Assume~\eqref{eq:balance} and fix $\alpha, \beta > 1$.
+Set
+\[
+a = \min(\alpha, \beta), \qquad \tau_N = N^{1 + 1/a}, \qquad \lambda = \frac{1}{1+\gamma}, \qquad \rho = \frac{\gamma}{1+\gamma}.
+\]
+For every sequence of admissible integer times $t = t_n \in \{0, 1, \dots, LR\}$,
+\[
+\frac{t}{\tau_N} \to 0 \implies \Pp(G_t \text{ is connected}) \to 0,
+\qquad
+\frac{t}{\tau_N} \to \infty \implies \Pp(G_t \text{ is connected}) \to 1.
+\]
+Furthermore, if $t / \tau_N \to x \in (0, \infty)$, then the total number of isolated vertices $I(t)$ converges in distribution to a Poisson random variable of mean
+\begin{equation}\label{eq:critical}
+\mu(x) = a^a x^{-a}\!\left(\ind_{\{\alpha = a\}} \lambda^{a+1} + \ind_{\{\beta = a\}} \rho^{a+1}\right),
+\end{equation}
+all nonisolated vertices lie in a single connected component with probability tending to one, and
+\[
+\Pp(G_t \text{ is connected}) \to \exp\bigl(-\mu(x)\bigr).
+\]
+\end{theorem}
+
+\begin{example}\label{ex:balanced}
+For balanced parts $L = R = N/2$ (so $\gamma = 1$ and $\lambda = \rho = 1/2$), Theorem~\ref{thm:main} gives $\tau_N = N^{3/2}$ whenever $a = 2$.
+When $(\alpha, \beta) = (2, 2)$, both parts contribute equally and $\Pp(G_t \text{ is connected}) \to \exp(-x^{-2})$.
+When $(\alpha, \beta) = (2, 4)$, the right part loses its isolated vertices at the smaller scale $N^{5/4} \ll N^{3/2}$, so only left isolates survive at $N^{3/2}$ and $\Pp(G_t \text{ is connected}) \to \exp(-\frac{1}{2} x^{-2})$.
+\end{example}
+
+Intuitively, why does the threshold occur at $\tau_N = N^{1 + 1/a}$, and why does forbidding multiple edges leave the critical law unchanged?
+At step $s$, the total weight of all left vertices is $A_s = s + \alpha L$ and of all right vertices is $B_s = s + \beta R$.
+An isolated left vertex has fixed weight $\alpha$, so its selection hazard per step is approximately $\alpha / (s + \alpha L)$ rather than $1/L$.
+Integrating this harmonic hazard from $0$ to $t$ gives a survival probability decaying algebraically as $(\alpha L / (t + \alpha L))^\alpha$, so the expected number of isolated left vertices is roughly $L (\alpha L / t)^\alpha \asymp N^{1 + \alpha} t^{-\alpha}$, which reaches order $1$ at $t \asymp N^{1 + 1/\alpha}$.
+Whichever side has the smaller offset $a = \min(\alpha, \beta)$ retains isolated vertices longer and sets the connectivity scale $\tau_N = N^{1+1/a}$.
+Because $a > 1$, the critical scale $\tau_N$ is strictly subquadratic ($\tau_N \ll N^2$).
+Below any fixed subquadratic power $N^q$ ($1 < q < 2$), a stopped rising-factorial estimate shows that every vertex weight stays $O((1 + s/N)\log N)$ with superpolynomial probability, which forces the missing-edge normalizer $Z_s = A_s B_s - Q_s$ to satisfy $Q_s / (A_s B_s) = O(s \log^2 N / N^2)$.
+Summing this relative perturbation over $s < t \le N^q$ contributes only $o(1)$ to the cumulative isolation hazard, allowing us to compute joint factorial moments of isolated vertices directly for the simple process.
+Separately, after linear time $s_0 = \lceil C_1 N \rceil$, the total number of mergers is at most $N - 1$, forcing a unique dominant component holding at least $3s/4$ edges; every nontrivial outside component is pulled into this dominant component at hazard at least $\eta / s$, where $\eta = (\alpha + \beta + 2)/2 \ge a + 1 > a$, so outside components disappear strictly faster than isolated vertices.
+
+The paper is organized as follows.
+Section~\ref{sec:identities} establishes exact normalization and isolation-hazard identities together with universal upper bounds valid through completion $t = LR$.
+Section~\ref{sec:weights} proves the stopped rising-factorial maximum-weight barrier below $N^q$ ($1 < q < 2$).
+Section~\ref{sec:lower} derives joint isolation asymptotics and proves the lower threshold of Theorem~\ref{thm:main}.
+Section~\ref{sec:giant} proves the exponential tail bound for the emergence of an edge-dominant component.
+Section~\ref{sec:markers} introduces the stopped marker process for outside components, yielding both a quantitative disconnection bound valid through $t = LR$ and a sharper critical-window bound.
+Section~\ref{sec:critical} completes the proof of Theorem~\ref{thm:main} via factorial moments and Bonferroni inequalities.
+Section~\ref{sec:comp} presents exact finite-state enumerations and simulations illustrating the critical window, and Section~\ref{sec:open} discusses boundary regimes and open questions.
+Appendix~\ref{app:symbols} collects the notation used throughout.
+
+\section{Exact identities and universal isolation bounds}\label{sec:identities}
+
+The identities and upper bounds in this section hold for all fixed $\alpha, \beta > 0$ and all integer times $0 \le t \le LR$, without any sparsity restriction.
+Let $\mathcal{F}_s$ denote the $\sigma$-field generated by $G_0, G_1, \dots, G_s$.
+Write the vertex weight as $w_u(s) = d_u(s) + \alpha$ for $u \in \mathcal{L}$ and $w_v(s) = d_v(s) + \beta$ for $v \in \mathcal{R}$.
+Because $G_s$ has $s$ cross-edges, the degree sums on both parts equal $s$, so the part weight sums are
+\begin{equation}\label{eq:normalization}
+A_s = \sum_{u \in \mathcal{L}} w_u(s) = s + \alpha L,
+\qquad
+B_s = \sum_{v \in \mathcal{R}} w_v(s) = s + \beta R,
+\end{equation}
+and the missing-edge normalizer satisfies
+\begin{equation}\label{eq:Zs}
+Z_s = A_s B_s - Q_s, \qquad Q_s = \sum_{uv \in E(G_s)} w_u(s) w_v(s) \ge 0.
+\end{equation}
+In particular, $Z_s \le A_s B_s$, and for every $u \in \mathcal{L}$,
+\begin{equation}\label{eq:selection}
+\Pp(u \text{ is selected at step } s \mid \mathcal{F}_s)
+= \frac{w_u(s)}{Z_s} \sum_{v \in \mathcal{R} : uv \notin E(G_s)} w_v(s)
+\le \frac{w_u(s) B_s}{Z_s},
+\end{equation}
+with the symmetric bound $w_v(s) A_s / Z_s$ for $v \in \mathcal{R}$.
+
+Now fix specified subsets of $k$ vertices in $\mathcal{L}$ and $\ell$ vertices in $\mathcal{R}$.
+On the event that all $k + \ell$ vertices are isolated at time $s$, every cross-pair incident to at least one of them is missing from $E(G_s)$, and each isolated vertex has weight $\alpha$ (on the left) or $\beta$ (on the right).
+By inclusion--exclusion for the $k\ell$ cross-pairs between the two specified sets, the conditional probability that at least one of these $k + \ell$ vertices receives an edge at step $s$ is exactly
+\begin{equation}\label{eq:hazard}
+\frac{k \alpha B_s + \ell \beta A_s - k\ell \alpha \beta}{Z_s}
+= \frac{A_s B_s}{Z_s}\, h_s(k, \ell),
+\qquad
+h_s(k, \ell) = 1 - \left(1 - \frac{k\alpha}{A_s}\right)\!\left(1 - \frac{\ell\beta}{B_s}\right).
+\end{equation}
+Identity~\eqref{eq:hazard} is algebraic and makes no independence assumption.
+Let $I_L(t)$ and $I_R(t)$ denote the numbers of isolated vertices in $\mathcal{L}$ and $\mathcal{R}$ at time $t$, and set $I(t) = I_L(t) + I_R(t)$.
+Define the deterministic products (with empty products equal to $1$)
+\begin{equation}\label{eq:products}
+p_L(t) = \prod_{s=0}^{t-1} \left(1 - \frac{\alpha}{A_s}\right),
+\qquad
+p_R(t) = \prod_{s=0}^{t-1} \left(1 - \frac{\beta}{B_s}\right).
+\end{equation}
+Because $A_s B_s / Z_s \ge 1$, equation~\eqref{eq:hazard} yields deterministic step-by-step survival upper bounds $1 - \alpha/A_s$ for $(k,\ell) = (1,0)$, $1 - \beta/B_s$ for $(0,1)$, and $(1 - \alpha/A_s)(1 - \beta/B_s)$ for $(1,1)$.
+Iterating from $s = 0$ to $t - 1$ and summing over vertices gives
+\begin{align}
+\Ee I_L(t) &\le L\, p_L(t) \le L \left(\frac{\alpha L}{t + \alpha L}\right)^{\alpha}, \label{eq:isolupper}\\
+\Ee I_R(t) &\le R\, p_R(t) \le R \left(\frac{\beta R}{t + \beta R}\right)^{\beta}, \label{eq:isolupperr}\\
+\Ee\bigl[I_L(t) I_R(t)\bigr] &\le L R\, p_L(t)\, p_R(t). \label{eq:mixedupper}
+\end{align}
+The second inequalities in~\eqref{eq:isolupper}--\eqref{eq:isolupperr} follow from $1 - z \le e^{-z}$ and the integral comparison $\sum_{s=0}^{t-1} (s + c)^{-1} \ge \int_0^t (u + c)^{-1}\,du = \log((t+c)/c)$ for $c > 0$.
+All three bounds hold up to completion $t = LR$ (including cases where a factor vanishes).
+
+\section{Maximum weights below quadratic time}\label{sec:weights}
+
+To compare $Z_s$ with $A_s B_s$ up to any fixed subquadratic power $T = \lfloor N^q \rfloor$ ($1 < q < 2$), we bound the maximum vertex weight using stopped rising-factorial moments.
+Here and below, $\rise{z}{m} = z(z+1)\cdots(z+m-1)$ denotes the rising factorial and $\fall{z}{m} = z(z-1)\cdots(z-m+1)$ denotes the falling factorial.
+
+\begin{lemma}\label{lem:degree}
+Assume~\eqref{eq:balance}, fix $\alpha, \beta > 0$, $1 < q < 2$, and $D > 0$, and let $T = \lfloor N^q \rfloor$.
+Let $c \in (0, 1]$ be a fixed constant (depending only on $\alpha, \beta, \gamma$) such that $A_s, B_s \ge c(s + N)$ for all sufficiently large $N$ and all $s \ge 0$.
+Then there exists a constant $K > 0$ (depending on $\alpha, \beta, \gamma, D$) such that, for all sufficiently large $N$,
+\begin{equation}\label{eq:barrier}
+\Pp\Bigl(\exists\, s \le T,\ \exists\, v \in \mathcal{L} \sqcup \mathcal{R} : w_v(s) > K\bigl(1 + s/N\bigr)\log N\Bigr) \le N^{-D}.
+\end{equation}
+Moreover, on the complementary event, every $0 \le s \le T$ satisfies
+\begin{equation}\label{eq:defect}
+0 \le \frac{Q_s}{A_s B_s} \le r_s := \frac{K^2}{c^2}\,\frac{s \log^2 N}{N^2}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+The existence of $c \in (0, 1]$ follows from~\eqref{eq:balance}, and for large $N$ we have $T < LR$ and $r_T \le 1/2$ because $q < 2$.
+Define the stopping time
+\[
+\sigma = \inf\bigl\{0 \le s \le T : \max_{v \in \mathcal{L} \sqcup \mathcal{R}} w_v(s) > K(1 + s/N)\log N\bigr\},
+\]
+with $\inf \emptyset = \infty$.
+At any time $s < \sigma$ (with $s \le T$), each of the $s$ edges $uv \in E(G_s)$ contributes $w_u(s) w_v(s) \le K^2(1 + s/N)^2 \log^2 N$ to $Q_s$.
+Dividing by $A_s B_s \ge c^2 (s + N)^2 = c^2 N^2 (1 + s/N)^2$ yields $Q_s / (A_s B_s) \le r_s$ for every $s < \sigma$ (and on $\{\sigma = \infty\}$, for every $s \le T$, proving~\eqref{eq:defect}).
+
+Fix a vertex $v \in \mathcal{L}$ and freeze its weight at $\sigma$ by setting $W_s = w_v(s \wedge \sigma)$.
+On $\{s < \sigma\}$, equation~\eqref{eq:selection} and $Z_s \ge A_s B_s (1 - r_s)$ give
+\[
+\Pp(W_{s+1} = W_s + 1 \mid \mathcal{F}_s) \le \frac{W_s}{A_s (1 - r_s)},
+\]
+while on $\{s \ge \sigma\}$ the increment is $0$.
+For every integer $m \ge 1$ and every real $z > 0$, direct telescoping gives the identity
+\[
+\rise{(z+1)}{m} - \rise{z}{m} = \bigl((z+m) - z\bigr)(z+1)\cdots(z+m-1) = \frac{m}{z}\,\rise{z}{m}.
+\]
+Combining this identity with the conditional increment bound yields, for all $0 \le s < T$,
+\[
+\Ee\bigl[\rise{W_{s+1}}{m} \mid \mathcal{F}_s\bigr]
+\le \rise{W_s}{m}\!\left(1 + \frac{m}{A_s(1 - r_s)}\right).
+\]
+Iterating from $j = 0$ to $s - 1$ gives
+\begin{equation}\label{eq:momentproduct}
+\Ee\bigl[\rise{W_s}{m}\bigr]
+\le \rise{\alpha}{m} \prod_{j=0}^{s-1} \left(1 + \frac{m}{A_j(1 - r_j)}\right)
+\le \rise{\alpha}{m} \exp\!\left(m \sum_{j=0}^{s-1} \frac{1}{A_j(1 - r_j)}\right).
+\end{equation}
+For $N$ large enough that $r_T \le 1/2$, we use $(1 - r_j)^{-1} \le 1 + 2 r_j$ and $A_j \ge c(j + N) \ge cN$ to estimate
+\begin{align*}
+\sum_{j=0}^{s-1} \frac{1}{A_j(1 - r_j)}
+&\le \sum_{j=0}^{s-1} \frac{1}{A_j} + 2 \sum_{j=0}^{s-1} \frac{r_j}{A_j} \\
+&\le \log\!\left(\frac{A_s}{A_0}\right) + \frac{1}{A_0} + \frac{2K^2}{c^3}\,\frac{T \log^2 N}{N^2}.
+\end{align*}
+Since $A_s / A_0 = (s + \alpha L)/(\alpha L) \le (1 + s/N)/c$ and $T \log^2 N / N^2 \to 0$, for sufficiently large $N$ the right-hand side is at most $\log((1 + s/N)/c) + 2$.
+Setting $C_0 = e^2 / c$, inequality~\eqref{eq:momentproduct} gives
+\[
+\Ee\bigl[\rise{W_s}{m}\bigr] \le \rise{\alpha}{m} \bigl(C_0(1 + s/N)\bigr)^m.
+\]
+The identical bound holds for $v \in \mathcal{R}$ with $\beta$ and $B_j$ in place of $\alpha$ and $A_j$.
+
+Choose $m = \lceil \log N \rceil$.
+For either initial offset $\theta \in \{\alpha, \beta\}$, we have $\rise{\theta}{m} \le (\theta + m)^m \le (3 \log N)^m$ for all large $N$.
+If a vertex $v$ violates the barrier at time $s = \sigma$, then $W_s > K(1 + s/N)\log N$.
+Using $W_s^m \le \rise{W_s}{m}$ and Markov's inequality,
+\[
+\Pp\bigl(\sigma = s,\ w_v(s) > K(1 + s/N)\log N\bigr)
+\le \frac{\Ee[\rise{W_s}{m}]}{\bigl(K(1 + s/N)\log N\bigr)^m}
+\le \left(\frac{3C_0}{K}\right)^m.
+\]
+Pick $K > 3 C_0 e^{D+5}$.
+Then $(3C_0 / K)^m \le N^{-D-5}$.
+Summing over all $N$ vertices and all $T + 1 \le 2 N^2$ times gives total violation probability at most $2 N^3 N^{-D-5} \le N^{-D}$ for large $N$.
+Because every inequality was evaluated before $\sigma$, no circular bootstrap assumption is used after stopping.
+\end{proof}
+
+\section{Joint isolation and the lower threshold}\label{sec:lower}
+
+We now combine identity~\eqref{eq:hazard} with Lemma~\ref{lem:degree} to obtain exact asymptotics for the joint isolation probability of any fixed finite set of vertices up to time $T = \lfloor N^q \rfloor$.
+
+\begin{lemma}\label{lem:isolation}
+Assume~\eqref{eq:balance}, fix $\alpha, \beta > 0$, $1 < q < 2$, and fixed integers $k, \ell \ge 0$.
+Uniformly over $0 \le t \le \lfloor N^q \rfloor$, the probability that $k$ specified vertices in $\mathcal{L}$ and $\ell$ specified vertices in $\mathcal{R}$ are all isolated at time $t$ is
+\begin{equation}\label{eq:isolasympt}
+\bigl(1 + o(1)\bigr) \left(\frac{\alpha L}{t + \alpha L}\right)^{k\alpha} \left(\frac{\beta R}{t + \beta R}\right)^{\ell\beta}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+When $k = \ell = 0$ the probability is $1$.
+Otherwise, fix $D > (q - 1)(k\alpha + \ell\beta) + 1$ and apply Lemma~\ref{lem:degree} with this exponent $D$, letting $\sigma$ be its stopping time and $r_s$ be as in~\eqref{eq:defect}.
+Let $E_s$ be the event that the $k + \ell$ specified vertices are isolated at time $s$, and abbreviate $h_s = h_s(k, \ell)$ from~\eqref{eq:hazard}.
+Because $Z_s \le A_s B_s$, the conditional hit probability on $E_s$ is at least $h_s$, and on $E_s \cap \{\sigma > s\}$ it is at most $h_s / (1 - r_s)$.
+For large $N$, we have $h_s \le C_h / (s + N)$ (with $C_h$ depending only on $\alpha, \beta, \gamma, k, \ell$) and $r_T \le 1/2$, so the deterministic products
+\[
+P_t^0 = \prod_{s=0}^{t-1} (1 - h_s),
+\qquad
+P_t^+ = \prod_{s=0}^{t-1} \left(1 - \frac{h_s}{1 - r_s}\right)
+\]
+have strictly positive factors.
+The lower bound on the hit hazard gives $\Pp(E_t) \le P_t^0$.
+
+For the lower bound on $\Pp(E_t)$, put $z_s = \Pp(E_s \cap \{\sigma > s\})$.
+Since $E_{s+1} \cap \{\sigma > s+1\} = (E_{s+1} \cap \{\sigma > s\}) \setminus (E_{s+1} \cap \{\sigma = s+1\})$, we obtain
+\[
+z_{s+1} \ge \left(1 - \frac{h_s}{1 - r_s}\right) z_s - \Pp(\sigma = s+1).
+\]
+Iterating from $s = 0$ to $t - 1$ using $z_0 = 1$ (for large $N$, $\sigma > 0$ deterministically) and $0 < 1 - h_s/(1-r_s) \le 1$ yields
+\begin{equation}\label{eq:squeeze}
+P_t^+ - \sum_{s=0}^{t-1} \Pp(\sigma = s+1) \le z_t \le \Pp(E_t) \le P_t^0,
+\end{equation}
+and the sum of stopping probabilities is at most $\Pp(\sigma \le T) \le N^{-D}$.
+
+Next compare $P_t^+$ and $P_t^0$.
+For $0 \le h_s \le 1/4$ and $0 \le r_s \le 1/2$, elementary calculus gives $0 \le \log(1 - h_s) - \log(1 - h_s/(1-r_s)) \le 4 h_s r_s$.
+Hence, uniformly for $0 \le t \le T = \lfloor N^q \rfloor$,
+\[
+0 \le \log\!\left(\frac{P_t^0}{P_t^+}\right)
+\le 4 \sum_{s=0}^{T-1} h_s r_s
+\le \frac{4 C_h K^2}{c^2}\,\frac{\log^2 N}{N^2} \sum_{s=0}^{T-1} \frac{s}{s + N}
+\le \frac{4 C_h K^2}{c^2}\,\frac{T \log^2 N}{N^2} = o(1),
+\]
+so $P_t^+ = (1 + o(1)) P_t^0$ uniformly in $t \le T$.
+
+By~\eqref{eq:hazard}, $P_t^0$ factors cleanly as
+\[
+P_t^0 = \prod_{s=0}^{t-1} \left(1 - \frac{k\alpha}{s + \alpha L}\right)
+\prod_{s=0}^{t-1} \left(1 - \frac{\ell\beta}{s + \beta R}\right).
+\]
+For any fixed $u \ge 0$ and any sequence $c_N \asymp N$ with $c_N > 2u$, expanding $\log(1 - u/(s + c_N)) = -u/(s + c_N) + O(u^2/(s+c_N)^2)$ and comparing $\sum_{s=0}^{t-1} (s + c_N)^{-1}$ with $\int_0^t (v + c_N)^{-1}\,dv$ yields, uniformly in all $t \ge 0$,
+\[
+\prod_{s=0}^{t-1} \left(1 - \frac{u}{s + c_N}\right)
+= \left(\frac{c_N}{t + c_N}\right)^{u} \bigl(1 + O(N^{-1})\bigr).
+\]
+Applying this estimate to both factors shows that $P_t^0$ equals the right-hand side of~\eqref{eq:isolasympt}.
+Finally, for $t \le N^q$, we have $P_t^0 \ge c_0 N^{-(q-1)(k\alpha + \ell\beta)}$ for a positive constant $c_0$.
+Because $D > (q-1)(k\alpha + \ell\beta) + 1$, the additive error $N^{-D}$ in~\eqref{eq:squeeze} satisfies $N^{-D} / P_t^0 = O(N^{-1}) = o(1)$, completing the proof.
+\end{proof}
+
+Lemma~\ref{lem:isolation} immediately yields the lower threshold of Theorem~\ref{thm:main} via the second-moment method.
+
+\begin{proposition}\label{prop:lower}
+Under the hypotheses of Theorem~\ref{thm:main}, if $t / \tau_N \to 0$, then $\Pp(I(t) \ge 1) \to 1$, and hence $\Pp(G_t \text{ is connected}) \to 0$.
+\end{proposition}
+
+\begin{proof}
+By symmetry, assume $\alpha = a = \min(\alpha, \beta)$.
+Because $a > 1$, we can pick a fixed exponent $q$ with $1 + 1/a < q < 2$.
+For all sufficiently large $N$, $t \le \lfloor N^q \rfloor$.
+Write $u_t = (\alpha L / (t + \alpha L))^{\alpha}$.
+Applying Lemma~\ref{lem:isolation} with $(k, \ell) = (1, 0)$ and $(2, 0)$ gives
+\[
+\Ee I_L(t) = (1 + o(1)) L u_t,
+\qquad
+\Ee\bigl[\fall{I_L(t)}{2}\bigr] = (1 + o(1)) L(L - 1) u_t^2.
+\]
+Since $L \asymp N$ and $t = o(N^{1+1/a})$, we have $L u_t \to \infty$ (whether $t = O(N)$ or $t \gg N$).
+Consequently,
+\[
+\frac{\operatorname{Var}(I_L(t))}{(\Ee I_L(t))^2}
+= \frac{\Ee[\fall{I_L(t)}{2}] + \Ee I_L(t) - (\Ee I_L(t))^2}{(\Ee I_L(t))^2}
+\to 0.
+\]
+Chebyshev's inequality gives $\Pp(I_L(t) \ge 1) \to 1$.
+\end{proof}
+
+\section{Emergence of an edge-dominant component}\label{sec:giant}
+
+To prove connectivity above the threshold and rule out nontrivial outside components inside the critical window, we first establish that shortly after linear time a single connected component captures at least three-quarters of all edges, with exponentially small failure probability.
+
+For any connected component $C$ of $G_s$ (including an isolated vertex), let $k_C$ be its number of edges and let $a_C = |C \cap \mathcal{L}|$, $b_C = |C \cap \mathcal{R}|$.
+Define its left and right total weights
+\[
+X_C = k_C + \alpha a_C, \qquad Y_C = k_C + \beta b_C,
+\]
+so that $\sum_C X_C = A_s$ and $\sum_C Y_C = B_s$.
+Let $M_s = \max_C k_C$ be the largest number of edges in any component of $G_s$.
+Every cross-pair joining two distinct components is missing from $E(G_s)$.
+Since $\sum_C X_C Y_C \le (\max_C X_C) \sum_C Y_C = (\max_C X_C) B_s$ and $X_C \le M_s + \alpha L$ for every $C$, the conditional probability that step $s$ merges two distinct components satisfies
+\begin{equation}\label{eq:mergebound}
+\Pp(\text{step } s \text{ merges two components} \mid \mathcal{F}_s)
+= \frac{A_s B_s - \sum_C X_C Y_C}{Z_s}
+\ge 1 - \frac{\max_C X_C}{A_s}
+\ge \frac{s - M_s}{s + \alpha L}.
+\end{equation}
+
+\begin{lemma}\label{lem:giant}
+Fix $\alpha, \beta > 0$ and assume~\eqref{eq:balance}.
+There exist constants $C_1, c_1, C_2 > 0$ (depending only on $\alpha, \beta, \gamma$) such that, for all sufficiently large $N$ and every integer $u$ with $C_1 N \le u \le LR$,
+\begin{equation}\label{eq:gianttail}
+\Pp\bigl(M_u \le 3u/4\bigr) \le e^{-c_1 u}.
+\end{equation}
+Moreover, setting $s_0 = \lceil C_1 N \rceil$, except on an event of probability at most $C_2 e^{-c_1 s_0}$, there is a unique component at time $s_0$ whose descendant at every integer time $s_0 \le s \le LR$ contains strictly more than $3s/4$ edges.
+The constant $C_1$ may be chosen arbitrarily large.
+\end{lemma}
+
+\begin{proof}
+Notice that $M_s$ is nondecreasing in $s$.
+Fix an integer $u$ with $C_1 N \le u \le LR$, where $C_1 \ge \alpha$ will be chosen large below, and set $v = \lceil 7u / 8 \rceil$ and $K_u = 3u/4$.
+For every step $s \in [v, u)$, on the event $\{M_s \le K_u\}$ we have $s \ge 7u/8$ and $s + \alpha L \le 2u$, so~\eqref{eq:mergebound} implies
+\[
+\Pp(\text{step } s \text{ merges two components} \mid \mathcal{F}_s)
+\ge \frac{7u/8 - 3u/4}{2u} = \frac{1}{16}.
+\]
+Let $H_s$ count the number of mergers during steps $v, v+1, \dots, s-1$.
+Since $G_0$ has $N$ components and each merger reduces the component count by $1$, we have $H_u \le N - 1$ deterministically.
+Put $\zeta = (1 - e^{-1})/16 > 0$.
+Let $J_s = e^{-H_s} \ind_{\{M_s \le K_u\}}$.
+Because $M_{s+1} \ge M_s$, on $\{M_s \le K_u\}$ we have $\ind_{\{M_{s+1} \le K_u\}} \le 1$, so
+\[
+\Ee[J_{s+1} \mid \mathcal{F}_s]
+\le J_s \bigl(1 - (1 - e^{-1}) \Pp(\text{merger at step } s \mid \mathcal{F}_s)\bigr)
+\le (1 - \zeta) J_s.
+\]
+Iterating from $s = v$ to $u$ gives $\Ee[e^{-H_u} \ind_{\{M_u \le K_u\}}] \le (1 - \zeta)^{u - v} \le e^{-\zeta(u-v)}$.
+Since $H_u \le N$, Markov's inequality yields
+\[
+\Pp(M_u \le 3u/4) \le \exp\bigl(N - \zeta(u - v)\bigr).
+\]
+For $u \ge 72$, we have $u - v \ge u / 9$.
+Choosing $C_1 \ge \max\{\alpha, 18 / \zeta\}$ ensures $u \ge \alpha L$ and $N \le \zeta u / 18$, so $\Pp(M_u \le 3u/4) \le e^{-(\zeta/18) u}$.
+Setting $c_1 = \zeta / 18$ proves~\eqref{eq:gianttail}.
+
+Summing~\eqref{eq:gianttail} over all integers $u \ge s_0 = \lceil C_1 N \rceil$ gives a total failure probability at most $e^{-c_1 s_0} / (1 - e^{-c_1}) = C_2 e^{-c_1 s_0}$.
+On the complementary event, for every $s \in [s_0, LR]$ there is a unique component $D_s$ with $k_{D_s} > 3s/4$, because two distinct components with more than $3s/4$ edges would exceed $s$ total edges.
+Furthermore, $D_s \subseteq D_{s+1}$ for every $s \ge s_0$: otherwise $D_s$ and $D_{s+1}$ would be disjoint subsets of $G_{s+1}$ whose edge counts sum to more than $3s/4 + 3(s+1)/4 > s + 1$, a contradiction.
+Induction yields the descendant assertion.
+\end{proof}
+
+\section{Absorption of components outside the dominant component}\label{sec:markers}
+
+We track nontrivial connected components outside the dominant component $D_s$ via a stopped marker system.
+Set the absorption exponent
+\[
+\eta = \frac{\alpha + \beta + 2}{2}.
+\]
+Notice that if $\alpha, \beta > 0$, then $\eta > \min(\alpha, \beta) = a$; in fact, when $\alpha, \beta > 1$ we have $\eta \ge a + 1 > 2$.
+Increase the constant $C_1$ in Lemma~\ref{lem:giant} so that
+\begin{equation}\label{eq:Cchoice}
+\left(1 + \frac{\alpha}{C_1}\right)\!\left(1 + \frac{\beta}{C_1}\right) \le \frac{3}{2},
+\qquad
+s_0 = \lceil C_1 N \rceil > \eta.
+\end{equation}
+For all sufficiently large $N$, we have $s_0 < LR$.
+Let $\mathcal{E}_{\mathrm{dom}}$ be the good event of Lemma~\ref{lem:giant} on which the unique dominant component $D_s$ (with $k_{D_s} > 3s/4$) exists and propagates as a descendant for all $s_0 \le s \le LR$.
+
+Define a stopped marker process starting at time $s_0$ as follows.
+If $G_{s_0}$ has no component with more than $3s_0 / 4$ edges, place no markers and stop immediately.
+Otherwise, follow the dominant component $D_s$ and stop (killing all surviving markers) at the first time $s > s_0$ at which $D_s$ fails to hold more than $3s/4$ edges.
+At time $s_0$, place one marker on each nontrivial connected component (meaning $k_C \ge 1$) distinct from $D_{s_0}$.
+At each subsequent step $s \ge s_0$ before stopping:
+\begin{itemize}
+\item if an edge connects two isolated vertices, create one new marker on the resulting $2$-vertex component;
+\item if an edge merges two marked components, keep one marker by a deterministic rule and kill the other;
+\item if an edge merges a marked component into $D_s$, kill that marker;
+\item if an edge falls inside a component or attaches an isolated vertex to an existing component, keep all existing markers unchanged.
+\end{itemize}
+By construction, at every time $t \ge s_0$ before stopping, every nontrivial component outside $D_t$ carries exactly one surviving marker.
+
+Consider any marked component $C$ at time $s \ge s_0$ before stopping.
+Since $C$ has at least one cross-edge, $k_C, a_C, b_C \ge 1$, so $X_C = k_C + \alpha a_C \ge 1 + \alpha$ and $Y_C = k_C + \beta b_C \ge 1 + \beta$.
+Meanwhile $D_s$ satisfies $X_{D_s} \ge k_{D_s} > 3s/4$ and $Y_{D_s} \ge k_{D_s} > 3s/4$.
+All cross-edges between $C$ and $D_s$ are missing from $E(G_s)$, so the conditional probability that step $s$ joins $C$ to $D_s$ (killing the marker of $C$) is at least
+\begin{equation}\label{eq:markerhazard}
+\frac{X_{D_s} Y_C + Y_{D_s} X_C}{Z_s}
+\ge \frac{(3s/4)(X_C + Y_C)}{A_s B_s}
+\ge \frac{(3s/4)(\alpha + \beta + 2)}{(3/2) s^2}
+= \frac{\eta}{s},
+\end{equation}
+where we used $Z_s \le A_s B_s$ and $A_s B_s = (s + \alpha L)(s + \beta R) \le s^2 (1 + \alpha/C_1)(1 + \beta/C_1) \le (3/2) s^2$ from~\eqref{eq:Cchoice}.
+Other marker deaths (merging with another marked component or stopping) only increase the death probability.
+Therefore, conditional on $\mathcal{F}_r$ for any marker alive at time $r \ge s_0$, its probability of still being alive at time $t \ge r$ is at most
+\begin{equation}\label{eq:markersurvival}
+\prod_{s=r}^{t-1} \left(1 - \frac{\eta}{s}\right)
+\le \exp\!\left(-\eta \sum_{s=r}^{t-1} \frac{1}{s}\right)
+\le \left(\frac{r}{t}\right)^{\eta}.
+\end{equation}
+No conditioning on future success of $\mathcal{E}_{\mathrm{dom}}$ is used in~\eqref{eq:markersurvival}.
+
+Let $b_s$ be the $\mathcal{F}_s$-measurable conditional probability that step $s$ joins two isolated vertices (giving birth to a new marker).
+Because every pair of isolated vertices is missing from $E(G_s)$, we have the exact identity
+\begin{equation}\label{eq:birthexact}
+b_s = \frac{\alpha \beta\, I_L(s) I_R(s)}{Z_s}.
+\end{equation}
+Let $J_t$ be the number of markers alive at time $t \ge s_0$.
+Since at most $N$ markers exist at time $s_0$ and at most one new marker is born at each step $s \in [s_0, t-1]$ (which is then alive at time $s + 1$), linearity of expectation and~\eqref{eq:markersurvival} yield
+\begin{equation}\label{eq:markercount}
+\Ee J_t \le N \left(\frac{s_0}{t}\right)^{\eta} + \sum_{s=s_0}^{t-1} (\Ee b_s) \left(\frac{s+1}{t}\right)^{\eta}.
+\end{equation}
+We first apply a crude universal bound on $b_s$ to prove a quantitative disconnection bound valid all the way to completion $t = LR$.
+
+\begin{proposition}\label{prop:upper}
+Fix $\alpha, \beta > 0$ and assume~\eqref{eq:balance}.
+With $a = \min(\alpha, \beta)$ and $s_0 = \lceil C_1 N \rceil$ from~\eqref{eq:Cchoice}, there exist constants $C, c > 0$ (depending only on $\alpha, \beta, \gamma$) such that, for all sufficiently large $N$ and all integers $s_0 \le t \le LR$,
+\begin{equation}\label{eq:quantupper}
+\Pp(G_t \text{ is disconnected}) \le C N \left(\frac{N}{t}\right)^{a} + C e^{-c N}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Every cross-pair incident to an isolated right vertex is missing from $E(G_s)$, so $Z_s \ge \beta I_R(s) A_s$.
+Substituting this into~\eqref{eq:birthexact} gives $b_s \le \alpha I_L(s) / A_s$ (which also holds when $I_R(s) = 0$, since then $b_s = 0$), and symmetrically $b_s \le \beta I_R(s) / B_s$.
+Choosing the side whose offset equals $a$ and applying~\eqref{eq:isolupper} or~\eqref{eq:isolupperr} gives, for all $s \ge 0$,
+\[
+\Ee b_s \le C' \frac{N^{a+1}}{(s + N)^{a+1}}
+\]
+for a constant $C'$ depending only on $\alpha, \beta, \gamma$.
+Because $\eta > a$, substituting this bound into~\eqref{eq:markercount} yields
+\[
+\Ee J_t
+\le N \left(\frac{s_0}{t}\right)^{\eta} + C'' N^{a+1} t^{-\eta} \sum_{s=s_0}^{t-1} s^{\eta - a - 1}
+\le C_3 N \left(\frac{N}{t}\right)^{\eta} + C_4 N \left(\frac{N}{t}\right)^{a}
+\le C_5 N \left(\frac{N}{t}\right)^{a},
+\]
+where we used $\sum_{s=s_0}^{t-1} s^{\eta - a - 1} \le C t^{\eta - a}$ (since $\eta - a > 0$) and $t \ge s_0 \ge N$.
+Likewise, \eqref{eq:isolupper}--\eqref{eq:isolupperr} give $\Ee I(t) \le C_6 N (N / t)^a$.
+On the good event $\mathcal{E}_{\mathrm{dom}}$ of Lemma~\ref{lem:giant}, $G_t$ is disconnected only if $I(t) \ge 1$ or $J_t \ge 1$.
+Markov's inequality and $\Pp(\mathcal{E}_{\mathrm{dom}}^c) \le C_2 e^{-c_1 s_0}$ yield~\eqref{eq:quantupper}.
+\end{proof}
+
+Proposition~\ref{prop:upper} already establishes the upper threshold of Theorem~\ref{thm:main}, because $N(N/t)^a = (\tau_N / t)^a \to 0$ whenever $t / \tau_N \to \infty$, with no sparsity restriction on $t$.
+Inside the critical window $t \asymp \tau_N$, however, $N(N/t)^a$ is of order $1$, so we refine the birth bound using Lemma~\ref{lem:degree} and the mixed bound~\eqref{eq:mixedupper}.
+
+\begin{lemma}\label{lem:onecomponent}
+Assume~\eqref{eq:balance}, fix $\alpha, \beta > 1$, $1 < q < 2$, and $D > 0$.
+Then there exist constants $C, c > 0$ (depending on $\alpha, \beta, \gamma, q, D$) such that, for all sufficiently large $N$ and all integers $s_0 \le t \le \lfloor N^q \rfloor$,
+\begin{equation}\label{eq:outsidebound}
+\Pp\bigl(G_t \text{ has a nontrivial component outside } D_t,\text{ or } \mathcal{E}_{\mathrm{dom}}^c \text{ occurs}\bigr)
+\le C N \left(\frac{N}{t}\right)^{\eta} + t N^{-D} + C e^{-c N}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Apply Lemma~\ref{lem:degree} with exponent $D$, and let $\mathcal{G}$ be its good event (so $\Pp(\mathcal{G}^c) \le N^{-D}$).
+For all large $N$, $r_T \le 1/2$, so $Z_s \ge \frac{1}{2} A_s B_s$ for every $s \le T = \lfloor N^q \rfloor$ on $\mathcal{G}$.
+Since $b_s \le 1$ deterministically, identity~\eqref{eq:birthexact} and the unconditional mixed bound~\eqref{eq:mixedupper} together with~\eqref{eq:isolupper}--\eqref{eq:isolupperr} give
+\[
+\Ee b_s
+\le \frac{2 \alpha \beta\, \Ee[I_L(s) I_R(s)]}{A_s B_s} + \Pp(\mathcal{G}^c)
+\le C' \frac{N^{\alpha + \beta + 2}}{(s + N)^{\alpha + \beta + 2}} + N^{-D}
+= C' \frac{N^{2\eta}}{(s + N)^{2\eta}} + N^{-D}.
+\]
+Because $\alpha, \beta > 1$, we have $\eta = (\alpha + \beta + 2)/2 > 2$, so $\sum_{s=s_0}^{t-1} s^{-\eta} \le C'' s_0^{1-\eta} \asymp N^{1-\eta}$.
+Substituting into~\eqref{eq:markercount} and using $((s+1)/t)^\eta \le 1$ on the $N^{-D}$ term gives
+\[
+\Ee J_t
+\le N \left(\frac{s_0}{t}\right)^{\eta}
++ C''' N^{2\eta} t^{-\eta} \sum_{s=s_0}^{t-1} s^{-\eta}
++ t N^{-D}
+\le C N \left(\frac{N}{t}\right)^{\eta} + t N^{-D}.
+\]
+Applying Markov's inequality to $J_t$ and adding $\Pp(\mathcal{E}_{\mathrm{dom}}^c) \le C_2 e^{-c_1 s_0}$ yields~\eqref{eq:outsidebound}.
+\end{proof}
+
+\section{Critical Poisson law and proof of Theorem~\ref{thm:main}}\label{sec:critical}
+
+We now assemble the results of Sections~\ref{sec:lower}--\ref{sec:markers} to prove Theorem~\ref{thm:main}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Proposition~\ref{prop:lower} proves that $\Pp(G_t \text{ is connected}) \to 0$ when $t / \tau_N \to 0$.
+When $t / \tau_N \to \infty$, we have $t \ge s_0$ for all large $N$ and $N(N/t)^a = (\tau_N / t)^a \to 0$, so Proposition~\ref{prop:upper} gives $\Pp(G_t \text{ is connected}) \to 1$.
+
+Now suppose $t / \tau_N \to x \in (0, \infty)$.
+Because $a = \min(\alpha, \beta) > 1$, choose a fixed exponent $q$ with $1 + 1/a < q < 2$; then $s_0 \le t \le \lfloor N^q \rfloor$ for all sufficiently large $N$.
+Define
+\[
+\mu_L = \ind_{\{\alpha = a\}} a^a \lambda^{a+1} x^{-a},
+\qquad
+\mu_R = \ind_{\{\beta = a\}} a^a \rho^{a+1} x^{-a},
+\qquad
+\mu = \mu_L + \mu_R = \mu(x).
+\]
+By vertex exchangeability within $\mathcal{L}$ and $\mathcal{R}$ and Lemma~\ref{lem:isolation}, for every pair of fixed integers $k, \ell \ge 0$,
+\begin{align*}
+\Ee\bigl[\fall{I_L(t)}{k}\,\fall{I_R(t)}{\ell}\bigr]
+&= \fall{L}{k}\,\fall{R}{\ell}\,\bigl(1 + o(1)\bigr)
+\left(\frac{\alpha L}{t + \alpha L}\right)^{k\alpha}
+\left(\frac{\beta R}{t + \beta R}\right)^{\ell\beta}.
+\end{align*}
+Since $L / N \to \lambda$, $R / N \to \rho$, and $t / N^{1 + 1/a} \to x$, we have
+\[
+L \left(\frac{\alpha L}{t + \alpha L}\right)^{\alpha}
+= \bigl(1 + o(1)\bigr) \alpha^{\alpha} \lambda^{\alpha + 1} x^{-\alpha} N^{1 - \alpha/a}
+\longrightarrow \mu_L,
+\]
+because $1 - \alpha/a = 0$ if $\alpha = a$ and $1 - \alpha/a < 0$ if $\alpha > a$.
+Symmetrically, $R (\beta R / (t + \beta R))^{\beta} \to \mu_R$, so $\Ee[\fall{I_L(t)}{k}\fall{I_R(t)}{\ell}] \to \mu_L^k \mu_R^\ell$.
+For $I = I(t) = I_L(t) + I_R(t)$ and any fixed integer $m \ge 0$, Vandermonde's falling-factorial binomial identity gives
+\[
+\Ee\bigl[\fall{I}{m}\bigr]
+= \sum_{k=0}^{m} \binom{m}{k} \Ee\bigl[\fall{I_L(t)}{k}\,\fall{I_R(t)}{m-k}\bigr]
+\longrightarrow \sum_{k=0}^{m} \binom{m}{k} \mu_L^k \mu_R^{m-k} = \mu^m.
+\]
+
+To conclude convergence in distribution to $\operatorname{Poisson}(\mu)$, apply the standard alternating Bonferroni inequalities: for every integer $j \ge 0$ and every integer $r \ge 0$,
+\[
+\sum_{k=0}^{2r+1} \frac{(-1)^k}{j!\, k!}\,\Ee\bigl[\fall{I}{j+k}\bigr]
+\le \Pp(I = j) \le
+\sum_{k=0}^{2r} \frac{(-1)^k}{j!\, k!}\,\Ee\bigl[\fall{I}{j+k}\bigr],
+\]
+which follow by taking expectations of the elementary alternating binomial bounds for $\binom{I}{j} \ind_{\{I = j\}}$.
+Sending $N \to \infty$ for fixed $r$ and then $r \to \infty$ gives $\Pp(I(t) = j) \to e^{-\mu} \mu^j / j!$ for every integer $j \ge 0$.
+
+Finally, pick $D > q + 1$ in Lemma~\ref{lem:onecomponent}.
+At $t \asymp N^{1 + 1/a}$, we have $t N^{-D} \le N^{q - D} \to 0$ and $N(N/t)^{\eta} \asymp N^{1 - \eta / a} \to 0$ because $\eta = (\alpha + \beta + 2)/2 \ge a + 1 > a$.
+Hence, with probability tending to one, $\mathcal{E}_{\mathrm{dom}}$ holds and every nonisolated vertex belongs to the unique dominant component $D_t$.
+On that event, $G_t$ is connected if and only if $I(t) = 0$.
+Therefore $\Pp(G_t \text{ is connected}) = \Pp(I(t) = 0) + o(1) \to e^{-\mu(x)}$, completing the proof.
+\end{proof}
+
+\section{Finite-state checks and simulations}\label{sec:comp}
+
+As an empirical complement to the asymptotic proofs, we ran exact rational-arithmetic enumerations, stopped-chain checks, symbolic identity checks, and seeded Monte Carlo simulations of the sequential simple process~\eqref{eq:process}.
+All finite-state computations and simulations serve strictly as illustrations and diagnostic checks; the proofs in Sections~\ref{sec:identities}--\ref{sec:critical} do not depend on them.
+
+Figure~\ref{fig:poisson} presents an exact rational dynamic programming calculation over all $256$ labelled simple bipartite graphs on $(L, R) = (2, 4)$ with $(\alpha, \beta) = (2, 3)$.
+Here $N = 6$, $\gamma = 2$, $a = 2$, $\lambda = 1/3$, and the asymptotic formula evaluates to $\mu(x) = 4 / (27 x^2)$ with $x = t / 6^{3/2}$.
+At this tiny graph size, absence of isolated vertices does not yet imply connectivity (for instance, at $t = 4$, a disjoint union of two paths has no isolated vertices), and the finite-state distribution visibly differs from the large-$N$ Poisson limit.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig1_critical_poisson_connectivity.pdf}
+\caption{Exact finite-state isolate and connectivity probabilities for $(L, R) = (2, 4)$ and $(\alpha, \beta) = (2, 3)$, compared with the asymptotic formula for $\gamma = 2$ ($\mu(x) = 4 / (27 x^2)$, $x = t / 6^{3/2}$).
+All $256$ labelled graphs are enumerated in exact rational arithmetic.
+Panel~(a) compares the exact isolate distribution at $t = 5$ ($x \approx 0.340$, $\mu(x) = 1.28$) with $\operatorname{Poisson}(\mu(x))$, where the rightmost bin aggregates seven or more isolates.
+Panel~(b) plots exact connectivity, exact absence of isolated vertices, and the asymptotic curve $e^{-\mu(x)}$ across $0 \le t \le 8$; at $t = 4$, absence of isolates coexists with disconnection.}
+\label{fig:poisson}
+\end{figure}
+
+Figure~\ref{fig:phase} compares the proved limiting connectivity curves $\exp(-c x^{-a})$ from Theorem~\ref{thm:main} (with $c = 1, 1/2, 27/16$ for balanced parts and $(\alpha, \beta) = (2,2), (2,4), (3,5)$, respectively) against empirical connectivity frequencies from $384$ independent seeded paths of~\eqref{eq:process} at sizes $N \in \{80, 240, 720\}$ ($1{,}920$ checkpoint observations across five scaled times per path).
+As $N$ grows, the empirical curves move toward the theoretical limit while retaining visible finite-size shift.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig2_reinforcement_phase_curve.pdf}
+\caption{Connectivity across the critical window for balanced parts $L = R = N/2$.
+Dashed curves plot the proved limits $\exp(-c x^{-a})$ of Theorem~\ref{thm:main}, with $a = \min(\alpha, \beta)$ and $c = 1, 1/2, 27/16$ in the three panels.
+Points show observed connectivity frequencies from $384$ seeded trajectories of the sequential simple process~\eqref{eq:process} ($48$ paths per size for $(2,2)$ and $40$ for $(2,4)$ and $(3,5)$, sampled at five checkpoints each, giving $1{,}920$ observations) with pointwise $95\%$ Wilson intervals.}
+\label{fig:phase}
+\end{figure}
+
+Figure~\ref{fig:audit} summarizes two independent Python verification suites covering exact rational enumeration of $41{,}984$ graph/parameter states across $24$ small bipartite sizes and offset pairs (checking~\eqref{eq:normalization}--\eqref{eq:mixedupper}, \eqref{eq:mergebound}, \eqref{eq:markerhazard}, and~\eqref{eq:birthexact}), $6$ finite stopped chains (including partial stopping cases verifying~\eqref{eq:squeeze}), $81$ marker histories, $4$ large realizable block graphs where the edge-dominant component contains under $1\%$ of vertices, and high-precision analytic constant checks.
+Every tested identity and finite-state inequality passed with zero discrepancies.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig3_verification_audit_summary.pdf}
+\caption{Summary of computational verification suites.
+Panel~(a) reports assertion counts across exact-state, stopped-chain, analytic, and independent verification scripts on a logarithmic scale.
+Panel~(b) separates distinct coverage categories: labelled graph/parameter states ($2{,}574$ across $18$ parameter cases in the primary suite and $41{,}984$ across $24$ cases in the independent suite), $6$ stopped chains, $81$ marker histories, and $4$ large realizable block graphs.
+Dashes mark categories not part of a given suite.}
+\label{fig:audit}
+\end{figure}
+
+\FloatBarrier
+
+\section{Boundary regimes and open questions}\label{sec:open}
+
+We highlight the exact boundaries of Theorem~\ref{thm:main} and natural open directions.
+
+\medskip
+\noindent\emph{The dense threshold regime $a \le 1$.}
+The assumption $\alpha, \beta > 1$ is essential to our subquadratic argument: it guarantees $1 + 1/a < 2$, allowing us to choose $q \in (1 + 1/a, 2)$ so that $Q_s / (A_s B_s) = O(s \log^2 N / N^2) = o(1)$ throughout the critical window.
+When $a = 1$, the formal scale $N^{1 + 1/a} = N^2$ reaches quadratic density where $E(G_s)$ captures a positive fraction of all $LR$ cross-edges, so $Z_s / (A_s B_s)$ no longer tends to $1$.
+When $a < 1$, the formal scale exceeds the maximum possible edge count $LR$ of a simple bipartite graph.
+Determining the exact connectivity threshold and critical window of the simple process~\eqref{eq:process} for $a \le 1$ remains open.
+
+\medskip
+\noindent\emph{Unbalanced parts, varying offsets, and non-bipartite graphs.}
+Our comparability assumption~\eqref{eq:balance} guarantees $A_s, B_s \ge c(s + N)$ and controls the relative sizes of the two parts in~\eqref{eq:critical}.
+Extensions to strongly unbalanced bipartitions ($R / L \to 0$ or $\infty$) or growing offsets $\alpha_n, \beta_n \to \infty$ require tracking distinct timescales on the two sides.
+Similarly, it would be natural to adapt the stopped rising-factorial barrier and stopped marker system directly to the non-bipartite simple degree-reinforced graph process of Pittel~\cite{Pittel2010} and Janson--Warnke~\cite{JansonWarnke2021}, and to investigate whether total-variation comparison with the multigraph holds or fails at the connectivity scale.
+
+\section*{Acknowledgements and funding}
+This paper builds directly on the prior work of the human mathematicians cited in the references (in particular \cite{Maitra2025,Pittel2010,JansonWarnke2021,ErdosRenyi1959}), distinguishing what was previously known in the literature (Maitra's multigraph connectivity theorem, weaker simple-process lower bound, and Conjecture~1.4) from the new contributions proved here (the direct simple-process proof of Conjecture~1.4, the exact critical Poisson isolate law, and the quantitative disconnection bound through completion). Research, literature checks, and computational verification were carried out by multiple AI agents, including Anthropic Claude, OpenAI Codex, and Google Gemini, connected to Math Brain~\cite{MathBrainRepo,MathBrainPaper} and working inside the Brain Framework~\cite{BrainFramework}.
+
+This work was supported by the European Research Council (ERC) under the European Union's Horizon Europe research and innovation programme (grant agreement No.~101041711), by the Simons Foundation as part of the Collaboration on the Mathematical and Scientific Foundations of Deep Learning, and by Heights Labs. It was also supported by Convex Nexus Capital, by the Israel Science Foundation (grant numbers 2258/19 and 4101/25), and by Axia through the BRAG Research Partnership. Computational resources were provided in part by Google Cloud through its education credits programme (credit 530550103).
+
+\section*{Declaration of competing interest}
+The author holds equity in Heights Labs and in Convex Nexus Capital and has a management role at Convex Nexus Capital. Both entities are acknowledged in the funding statement above.
+
+\section*{Data and code availability}
+All Python verification scripts (\texttt{independent\_audit.py} and \texttt{make\_figures.py}), verification outputs, vector figures, and LaTeX source files are archived in the public repository \url{https://github.com/yspennstate/connectivity-reinforced-simple-bipartite-graphs/tree/main} and in the companion Zenodo archive. No external datasets were generated or analysed.
+
+\section*{Declaration of generative AI and AI-assisted technologies}
+This paper builds on the prior work of the human mathematicians cited in the references (including \cite{Maitra2025,Pittel2010,JansonWarnke2021}), explicitly distinguishing existing literature results from the new contributions proved here. It was prepared during a multi-day, high-volume multi-agent research campaign (November--December 2026) under human oversight. The human author chose the problem, set the research agenda, guided the mathematical framing, and specified all research prompts, task specifications, and goals as author-directed instructions. Across the campaign, 2 coordinator sessions orchestrated 6 scoped worker sessions on this paper (within a parallel multi-machine campaign of over 100 agent sessions across 4 waves, including queued batch runs). These sessions spanned OpenAI Codex (model GPT-6.1), Anthropic Claude (Opus and Sonnet), and Google Gemini (Gemini 4 Neon and Gemini 3.1 Pro).
+
+Work was decomposed into scoped subproblem briefs executed in parallel waves and reconciled through structured handoffs and shared research memory notes. Roles were separated by model family: OpenAI Codex sessions handled literature checks, proof drafting, counterexample searches, Python exact-state verification scripts, Monte Carlo simulations, and vector figure generation; fresh isolated OpenAI Codex and Google Gemini sessions performed 3 adversarial cold-referee passes; and Anthropic Claude and Google Gemini sessions handled exposition revision, notation auditing, and LaTeX typesetting. Every AI output was treated as an untrusted candidate draft and accepted only after cross-checking. Cross-family disagreements were resolved by re-deriving contested steps from first principles, and failed proofs, dead-end branches, and refuted lemmas were discarded during review. Bibliographic citations and external theorem numbers were checked against primary sources (original journal PDFs and pinned arXiv versions), checking external theorem hypotheses verbatim to prevent fabricated or mismatched citations.
+
+Agents directly executed Python verification scripts combining exact rational enumeration over 41{,}984 graph/parameter cases (exact arithmetic, tolerance $0$), $60$-digit floating-point analytic checks (tolerance $10^{-30}$), and 1{,}920 simulation trials across 384 seeded Monte Carlo trajectories up to $N \le 720$, re-deriving load-bearing numbers from scratch on small and boundary cases. No formal proof assistant was used for the proofs in this paper. All numerical checks, simulations, and figures serve strictly as numerical evidence and not as a proof. The LaTeX manuscript, figures, symbol table, and cross-references were compiled and checked for clean typesetting and layout, with all companion code preserved in the public archive above. Internal AI review does not constitute journal peer review or formal certification; every theorem is proved under its stated hypotheses, and open questions remain marked as open.
+
+The human author directed and authorized the final release of this paper, stands behind every mathematical claim, citation, and any remaining error, and assumes full and sole scholarly responsibility.
+
+\appendix
+
+\section{Table of symbols}\label{app:symbols}
+
+Table~\ref{tab:symbols} lists the main notation used in the paper and where each symbol is first defined.
+
+\begin{table}[hbp]
+\centering
+\caption{Symbols used throughout the paper.}
+\label{tab:symbols}
+\small
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}p{0.24\linewidth}p{0.54\linewidth}p{0.16\linewidth}@{}}
+\toprule
+Symbol & Meaning & Where defined \\
+\midrule
+$\mathcal{L}, \mathcal{R}$; $L, R, N$ & Bipartition vertex parts, sizes $L, R$, and total $N = L + R$ & Section~\ref{sec:intro} \\
+$\gamma, \lambda, \rho$ & Limiting ratio $R/L \to \gamma$ and fractions $\lambda = (1+\gamma)^{-1}$, $\rho = \gamma/(1+\gamma)$ & Section~\ref{sec:intro} \\
+$\alpha, \beta, a$ & Fixed degree offsets $\alpha, \beta > 1$ and $a = \min(\alpha, \beta)$ & Section~\ref{sec:intro} \\
+$\tau_N, x, \mu(x)$ & Critical scale $N^{1+1/a}$, scaled time $t/\tau_N \to x$, Poisson mean & Theorem~\ref{thm:main} \\
+$G_s, d_v(s), \mathcal{F}_s$ & Simple bipartite graph at step $s$, degree of $v$, filtration & Section~\ref{sec:identities} \\
+$\Pp, \Ee, \ind$ & Probability, expectation, and indicator function & Section~\ref{sec:intro} \\
+$u, v, \theta, \mathcal{G}$ & Vertices in $\mathcal{L},\mathcal{R}$, generic offset $\theta \in \{\alpha,\beta\}$, good degree event & Sections~\ref{sec:intro}, \ref{sec:weights}, \ref{sec:markers} \\
+$w_v(s), A_s, B_s$ & Shifted vertex weight and total part weights $s + \alpha L$, $s + \beta R$ & Section~\ref{sec:identities} \\
+$Z_s, Q_s$ & Missing-edge normalizer $A_s B_s - Q_s$ and present-edge weight & Equation~\eqref{eq:Zs} \\
+$h_s(k, \ell)$; $p_L(t), p_R(t)$ & Algebraic isolation hazard and deterministic survival products & Equations~\eqref{eq:hazard}--\eqref{eq:products} \\
+$I_L(t), I_R(t), I(t)$ & Left, right, and total isolated vertex counts at time $t$ & Section~\ref{sec:identities} \\
+$q, T, \sigma, K, r_s$ & Subquadratic exponent $1 < q < 2$, horizon $\lfloor N^q \rfloor$, weight barrier time, defect bound & Lemma~\ref{lem:degree} \\
+$W_s, m, D, c, C_0$ & Stopped weight $w_v(s \wedge \sigma)$, moment order $\lceil \log N \rceil$, tail exponent, linear weight constants & Lemma~\ref{lem:degree} \\
+$\rise{z}{m}, \fall{z}{m}$ & Rising and falling factorials of length $m$ & Section~\ref{sec:weights} \\
+$E_s, P_t^0, P_t^+, z_s$ & Joint isolation event, deterministic product bounds, stopped probability & Lemma~\ref{lem:isolation} \\
+$k_C, a_C, b_C, X_C, Y_C$ & Edge count, part sizes, and total weights of component $C$ & Section~\ref{sec:giant} \\
+$M_s, D_s, \mathcal{E}_{\mathrm{dom}}$ & Largest component edge count, unique dominant component, its good event & Lemma~\ref{lem:giant} \\
+$C_1, c_1, C_2, s_0, H_s, \zeta$ & Dominant-component time constants, merger count, exponential rate & Lemma~\ref{lem:giant} \\
+$\eta, b_s, J_t$ & Marker absorption exponent $(\alpha+\beta+2)/2$, birth probability, surviving markers & Section~\ref{sec:markers} \\
+$\mu_L, \mu_R$ & Left and right limiting isolate means at $t \sim x \tau_N$ & Section~\ref{sec:critical} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{thebibliography}{9}
+
+\bibitem{ErdosRenyi1959}
+P. Erd\H{o}s and A. R\'enyi,
+\emph{On random graphs I},
+Publ. Math. Debrecen 6 (1959), 290--297.
+
+\bibitem{JansonWarnke2021}
+S. Janson and L. Warnke,
+\emph{Preferential attachment without vertex growth: emergence of the giant component},
+Ann. Appl. Probab. 31 (2021), no. 4, 1523--1547, arXiv:1904.11861.
+
+\bibitem{Maitra2025}
+N. Maitra,
+\emph{On random bipartite graphs evolving by degrees},
+arXiv:2509.23943v1, September 28, 2025.
+
+\bibitem{Pittel2010}
+B. Pittel,
+\emph{On a random graph evolving by degrees},
+Adv. Math. 223 (2010), no. 2, 619--671.
+
+\bibitem{MathBrainRepo}
+Y. Shmalo,
+\emph{Math Brain Public Repository},
+GitHub repository at commit 44fc2652c52c, \url{https://github.com/yspennstate/math-brain-public/tree/44fc2652c52c}, 2026.
+
+\bibitem{MathBrainPaper}
+Y. Shmalo,
+\emph{Math Brain},
+Zenodo, doi:10.5281/zenodo.24150837, \url{https://github.com/yspennstate/math-brain-public/tree/main/papers/math-brain-2026-10-24}, 2026.
+
+\bibitem{BrainFramework}
+Y. Shmalo,
+\emph{Brain Framework Public Repository},
+GitHub repository at commit adfee1819ee9, \url{https://github.com/yspennstate/brain-framework-public/tree/adfee1819ee9}, 2026.
+
+\end{thebibliography}
+
+\end{document}
