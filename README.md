@@ -15,7 +15,7 @@ This paper resolves Conjecture 1.4 of Maitra (`arXiv:2509.23943`) directly for t
 
 ## Repository contents
 
-- `main.tex`, `main.pdf` — manuscript source and compiled PDF.
+- `main.tex`, [`main.pdf`](main.pdf) — manuscript source and compiled PDF.
 - `figures/` — vector PDF figures (`fig1_critical_poisson_connectivity.pdf`, `fig2_reinforcement_phase_curve.pdf`, `fig3_verification_audit_summary.pdf`).
 - `scripts/` — independent exact-arithmetic verification script (`independent_audit.py`), figure script (`make_figures.py`), and saved execution output (`independent_audit.out`).
 - `SHA256SUMS`, `LICENSE` — integrity hashes and licenses (CC BY 4.0 for text/figures; MIT for scripts).
